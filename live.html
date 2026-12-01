@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Offhand · live test</title>
+<meta name="theme-color" content="#17132C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23E5383B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#17132C; --night-2:#231E3F; --night-3:#2F2952; --night-line:#3B3462; --on-night:#F6F4FB; --on-night-2:#B8B2CD;
+  --rec:#E5383B; --stamp:#FF9F2E; --r:20px;
+  --display:'Archivo',system-ui,sans-serif; --body:'Instrument Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--night);color:var(--on-night);font-family:var(--body);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;height:100dvh;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{display:flex;flex-direction:column;gap:18px;flex:1;min-height:0;overflow-y:auto}
+h1{font:800 2.7rem/.95 var(--display);font-stretch:76%;letter-spacing:-.005em;text-wrap:balance}
+h2{font:800 1.9rem/1.02 var(--display);font-stretch:78%;text-wrap:balance}
+.lede{color:var(--on-night-2);font-size:1.05rem;line-height:1.5}
+.fine{color:var(--on-night-2);font-size:.85rem;line-height:1.45}
+.eyebrow{font:700 .72rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--on-night-2)}
+.eyebrow.hot{color:var(--stamp)}
+.wordmark{display:inline-flex;align-items:center;gap:9px;font:800 1.45rem/1 var(--display);font-stretch:80%}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--rec);display:inline-block;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--rec) 22%,transparent)}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.btn{appearance:none;border:0;border-radius:999px;min-height:56px;padding:0 22px;width:100%;font-weight:600;font-size:1.02rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.btn.light{background:var(--on-night);color:var(--night)}
+.btn.rec{background:var(--rec);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--night-line)}
+.btn.small{min-height:44px;font-size:.95rem;padding:0 18px;width:auto}
+.btn.armed{background:var(--rec);box-shadow:none;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.link{appearance:none;border:0;background:none;color:var(--on-night-2);text-decoration:underline;cursor:pointer;padding:8px 0;align-self:center}
+.push{margin-top:auto}
+.field{display:flex;flex-direction:column;gap:8px}
+.field>span{font-weight:600;font-size:.9rem;color:var(--on-night-2)}
+.input{background:var(--night-2);border:1.5px solid var(--night-line);border-radius:14px;height:54px;padding:0 16px;width:100%;font-size:1.05rem}
+.input.codein{text-transform:uppercase;letter-spacing:.3em;font:700 1.4rem/1 var(--mono);text-align:center}
+.input:focus,.box:focus{outline:2px solid var(--stamp);outline-offset:1px}
+.or{display:flex;align-items:center;gap:12px;color:var(--on-night-2);font-size:.85rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--night-line)}
+.err{color:#FF8A8C;min-height:1.3em;font-size:.92rem}
+.code{font:800 4.6rem/1 var(--display);font-stretch:72%;letter-spacing:.14em;text-align:center;padding:24px 0;border-radius:var(--r);background:var(--night-2)}
+.live{display:inline-flex;align-items:center;gap:7px;font:700 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rec)}
+
+/* the conversation */
+.talk{overflow:hidden;gap:12px}
+.talkbar{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--night-3);display:grid;place-items:center;font:800 1.2rem/1 var(--display);flex:none}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.who b{font-weight:600}
+.note{padding:12px 14px;border-radius:14px;background:var(--night-2);color:var(--on-night-2);font-size:.92rem;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.note .btn{flex:none}
+.stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:6px 0}
+.stage>:first-child{margin-top:auto}
+.opening{display:flex;flex-direction:column;gap:8px}
+.opening .q{font:800 1.95rem/1.03 var(--display);font-stretch:78%}
+.opening.old .q{font-size:1.15rem;color:var(--on-night-2)}
+.msg{display:flex;flex-direction:column;gap:6px;max-width:88%;overflow-wrap:anywhere;animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.msg.them .t{font:700 1.5rem/1.15 var(--display);font-stretch:85%}
+.msg.them.old .t{font:500 1.02rem/1.4 var(--body);color:var(--on-night-2)}
+.msg.me{align-self:flex-end;background:var(--night-2);color:var(--on-night-2);padding:12px 16px;border-radius:20px 20px 6px 20px}
+.held{color:var(--on-night-2);font-size:.95rem}
+.typing{display:inline-flex;gap:6px;height:24px;align-items:center}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--on-night-2);animation:typing 1.2s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.turn{display:flex;flex-direction:column;gap:10px;flex:none}
+.turnhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.clock{font:600 1rem/1 var(--mono);color:var(--on-night-2);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.clock.low{color:var(--stamp)}
+.bar{height:8px;border-radius:999px;background:var(--night-line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:999px;background:var(--stamp);transform-origin:left;transition:transform .2s linear,background-color 1.2s ease}
+.bar.low i{background:#FF7A45}
+.bar.idle i{background:var(--night-3)}
+.box{background:var(--night-2);border:0;border-radius:var(--r);padding:14px 16px;min-height:92px;width:100%;resize:none;font-size:1.1rem;line-height:1.45}
+.box::placeholder{color:var(--on-night-2);opacity:.75}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:var(--night-2);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.stats b{font:800 2.3rem/1 var(--display);font-stretch:72%;font-variant-numeric:tabular-nums}
+.stats span{color:var(--on-night-2);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translate(-50%,16px);opacity:0;background:var(--night-3);color:var(--on-night);padding:12px 18px;border-radius:999px;font-size:.92rem;max-width:88vw;text-align:center;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// The project's address and its publishable key. The key is meant to be public: the database rules
+// in supabase/live-test.sql decide what anyone can read or change.
+const SUPABASE_URL = 'https://fcupovtwgnldkrnqrgxg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_i1Soz-7UWAR68iM2hpfArA_BVo_RAOa';
+
+const TURN = 30, GRACE = 15, SERVER_LIMIT = 48, ROUND_MINS = 10;
+
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
+}
+const errText = e => (e && e.message ? e.message : 'Something went wrong. Try again.').replace(/^.*?exception:\s*/i, '');
+
+// Each browser tab is its own guest, so two tabs on one computer can test a conversation too.
+const sb = SUPABASE_URL && SUPABASE_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: window.sessionStorage, storageKey: 'offhand.live.auth', persistSession: true, autoRefreshToken: true } })
+  : null;
+
+let view = sb ? 'start' : 'setup';
+let me = null, R = null, skew = 0, ch = null, poll = null, tick = null, missT = null;
+let log = [], heldOpen = null, base = 0;
+const sent = {};   // what you sent in this conversation, kept only in this tab so a lost message can be sent again
+let partnerSeen = false, partnerHere = false, goneAt = 0;
+let typingUntil = 0, lastTyping = 0;
+let busy = false, endArmed = false, endT = null, sentKey = '', claimKey = '', extra = 0, hiddenAt = 0, relaxShown = '';
+
+const myName = () => sessionStorage.getItem('offhand.live.name') || '';
+const other = () => (R && (R.a === me ? R.b_name : R.a_name)) || 'them';
+const serverNow = () => Date.now() + skew;
+const setSkew = iso => { if (iso) skew = new Date(iso).getTime() - Date.now(); };
+const iOpened = () => log.some(m => m.mine && m.open);
+// whose move it is: in the opening you both answer; after that you take turns
+const isMine = () => !!R && ((R.phase === 'opening' && !iOpened()) || (R.phase === 'turns' && R.turn === me));
+
+/* ---------- screens ---------- */
+const VIEWS = {
+  setup(){
+    return `<section class="screen">
+      <header class="topline"><span class="wordmark"><i class="dot"></i>offhand</span><span class="eyebrow">Live test</span></header>
+      <h1>Not connected yet.</h1>
+      <p class="lede">This page needs the Supabase project's address and publishable key, added at the top of live.html.</p>
+    </section>`;
+  },
+  start(){
+    const code = (location.hash.slice(1) || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    return `<section class="screen">
+      <header class="topline"><span class="wordmark"><i class="dot blink"></i>offhand</span><span class="eyebrow">Live test</span></header>
+      <h1>Talk live with<br>one real person.</h1>
+      <p class="lede">Two phones, one conversation. You both answer an opening question, then take turns on a ${TURN}-second clock. Nothing anyone says is saved.</p>
+      <label class="field"><span>Your first name</span><input class="input" id="nm" maxlength="24" autocomplete="given-name" enterkeyhint="go" value="${esc(myName())}"></label>
+      ${code ? `
+        <input type="hidden" id="cd" value="${code}">
+        <button class="btn light" data-act="join">Join room ${esc(code)}</button>
+        <button class="link" data-act="fresh">Start my own room instead</button>`
+      : `
+        <button class="btn light" data-act="create">Start a room</button>
+        <div class="or">or join one</div>
+        <label class="field"><span>Room code</span><input class="input codein" id="cd" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="ABCD"></label>
+        <button class="btn ghost" data-act="join">Join</button>`}
+      <p class="err" id="err" role="alert"></p>
+      <p class="fine push">A test of the real app. You come in as a guest, and only your first name is shown to the other person.</p>
+    </section>`;
+  },
+  waiting(){
+    return `<section class="screen">
+      <header class="topline"><span class="wordmark"><i class="dot blink"></i>offhand</span><span class="live"><i class="dot blink"></i>Waiting</span></header>
+      <p class="eyebrow hot">Your room</p>
+      <div class="code" aria-label="Room code ${esc(R.code.split('').join(' '))}">${esc(R.code)}</div>
+      <p class="lede">Send this code, or the link, to the other person. The conversation starts the moment they join.</p>
+      <button class="btn light" data-act="share">Share the link</button>
+      <button class="btn ghost push" data-act="cancel">Cancel</button>
+    </section>`;
+  },
+  talk(){
+    return `<section class="screen talk">
+      <div class="talkbar"><span class="av" aria-hidden="true">${esc(other().charAt(0).toUpperCase())}</span>
+        <div class="who"><b>${esc(other())}</b><span class="live"><i class="dot blink"></i>Live · <span id="el">0:00</span></span></div>
+        <button class="btn ghost small" id="endbtn" data-act="end">End</button></div>
+      <div class="note" id="away" hidden></div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="note" id="relax" hidden></div>
+      <div class="turn">
+        <div class="turnhead"><span class="eyebrow" id="tl"></span><span class="clock" id="ck"></span></div>
+        <div class="bar" id="bar"><i id="fill"></i></div>
+        <textarea class="box" id="box" placeholder="Say it as it comes. Whatever you've typed sends itself at 0:00." maxlength="500" autocomplete="off" aria-label="Your message"></textarea>
+        <button class="btn light" id="send" data-act="send">Send</button>
+      </div>
+    </section>`;
+  },
+  ended(){
+    const nm = esc(other()), mine = R.ended_by === me;
+    const [head, line] =
+      R.ended_reason === 'gone' ? (mine ? [`${nm} lost connection.`, `They were gone for more than ${GRACE} seconds, so it ended.`] : ['You were away too long.', `You were gone for more than ${GRACE} seconds, so it ended.`])
+      : R.ended_reason === 'quiet' ? (mine ? ['Your turn ran out.', 'The clock reached zero with nothing typed.'] : [`${nm}'s turn ran out.`, 'The clock reached zero with nothing typed.'])
+      : mine ? ['You ended it.', "Talk again when you're both here."] : [`${nm} ended it.`, "Talk again when you're both here."];
+    const secs = R.started_at && R.ended_at ? Math.max(0, Math.round((new Date(R.ended_at) - new Date(R.started_at)) / 1000)) : 0;
+    return `<section class="screen">
+      <p class="eyebrow">Conversation over</p>
+      <h1>${head}</h1>
+      <p class="lede">${line}</p>
+      <div class="stats"><div><b>${fmt(secs)}</b><span>talked</span></div><div><b>${R.msgs}</b><span>messages</span></div></div>
+      <p class="fine">The conversation is gone now. Nothing that was said was saved, for either of you.</p>
+      <button class="btn light push" data-act="again">Start another</button>
+    </section>`;
+  }
+};
+
+function render(){
+  app.innerHTML = VIEWS[view]();
+  if (view === 'talk') { bindBox(); paint(); clockTick(); }
+  const first = $('#nm'); if (view === 'start' && first && !first.value) first.focus();
+}
+
+/* ---------- the conversation, updated in place ---------- */
+function paint(){
+  if (view !== 'talk' || !R) return;
+  const stage = $('#stage'); if (!stage) return;
+  const nm = esc(other());
+  let lastTheirs = -1; log.forEach((m, i) => { if (!m.mine) lastTheirs = i; });
+  let html = `<div class="opening${log.length ? ' old' : ''}"><p class="eyebrow hot">Opening question · you both answer</p><p class="q">${esc(R.question)}</p>${
+    log.length ? '' : `<p class="fine">${nm}'s answer shows once you've sent yours.</p>`}</div>`;
+  log.forEach((m, i) => {
+    html += m.mine
+      ? `<div class="msg me"><span class="eyebrow">You said</span>${esc(m.text)}</div>`
+      : `<div class="msg them${i < lastTheirs ? ' old' : ''}"><span class="eyebrow">${nm}</span><span class="t">${esc(m.text)}</span></div>`;
+  });
+  if (heldOpen && !iOpened()) html += `<p class="held">${nm} has answered. You'll see it once you've sent yours.</p>`;
+  const theirMove = R.phase === 'turns' ? R.turn !== me : R.phase === 'opening' && !heldOpen;
+  if (theirMove && typingUntil > Date.now()) html += `<div class="msg them"><span class="eyebrow">${nm} is typing</span><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+  stage.innerHTML = html;
+  stage.scrollTop = stage.scrollHeight;
+
+  const mine = isMine();
+  $('#tl').textContent = R.phase === 'opening' ? (mine ? 'Your answer' : `Waiting for ${other()}`) : mine ? 'Your turn' : `${other()}'s turn`;
+  const send = $('#send'); send.disabled = !mine || busy;
+  send.textContent = mine ? 'Send' : R.phase === 'opening' ? `Waiting for ${other()}` : `${other()}'s turn`;
+  $('#bar').classList.toggle('idle', !mine);
+  $('#bar').hidden = !!R.relaxed;
+  paintAway();
+}
+function paintAway(){
+  const el = $('#away'); if (!el) return;
+  const out = partnerSeen && !partnerHere && R && (R.phase === 'opening' || R.phase === 'turns');
+  if (out && !goneAt) goneAt = Date.now();
+  if (!out) goneAt = 0;
+  el.hidden = !out;
+  if (out) el.textContent = `${other()}'s connection dropped. Waiting ${Math.max(0, GRACE - Math.floor((Date.now() - goneAt) / 1000))} seconds for them to come back.`;
+}
+
+function clockTick(){
+  if (view !== 'talk' || !R || R.phase === 'ended') return;
+  const el = $('#el');
+  if (el && R.started_at) el.textContent = fmt(Math.max(0, Math.floor((serverNow() - new Date(R.started_at)) / 1000)));
+  if (typingUntil && typingUntil < Date.now()) { typingUntil = 0; paint(); }
+  paintAway();
+  if (goneAt && Date.now() - goneAt > GRACE * 1000) { goneAt = 0; endRoom('gone'); return; }
+
+  // ten minutes in: offer to drop the clock, which only happens if you both choose it
+  const relax = $('#relax'), ten = R.phase === 'turns' && !R.relaxed && R.started_at && serverNow() - new Date(R.started_at) >= ROUND_MINS * 60000;
+  const voted = R.a === me ? R.relax_a : R.relax_b, state = ten ? (voted ? 'voted' : 'ask') : '';
+  if (relax && state !== relaxShown) {
+    relaxShown = state; relax.hidden = !state;
+    relax.innerHTML = state === 'ask' ? `<span>${ROUND_MINS} minutes in. Still enjoying it?</span><button class="btn ghost small" data-act="relax">Drop the clock</button>`
+      : state === 'voted' ? `<span>Waiting for ${esc(other())} to drop the clock too.</span>` : '';
+  }
+
+  const ck = $('#ck'), fill = $('#fill'), bar = $('#bar');
+  if (R.phase === 'turns' && R.relaxed) { ck.textContent = 'Take your time'; ck.classList.remove('low'); return; }
+  if (!R.turn_started) return;
+  const mine = isMine(), start = new Date(R.turn_started).getTime();
+  const left = start + TURN * 1000 + (mine ? extra : 0) - serverNow();
+  ck.textContent = fmt(Math.max(0, Math.ceil(left / 1000)));
+  const low = mine && left <= 5000;
+  ck.classList.toggle('low', low); bar.classList.toggle('low', low);
+  fill.style.transform = `scaleX(${Math.min(1, Math.max(0, left / (TURN * 1000)))})`;
+  if (mine && left <= 0) {
+    const key = `${R.id}:${R.phase}:${R.msgs}`;
+    if (sentKey !== key) { sentKey = key; send(true); }
+  } else if (!mine && serverNow() - start > (SERVER_LIMIT + 2) * 1000) {
+    // their phone never answered, long after the clock and the grace ran out
+    const key = `${R.id}:${R.phase}:${R.msgs}`;
+    if (claimKey !== key) { claimKey = key; sb.rpc('claim_timeout', { p_room: R.id }).then(({ data }) => data && gotRow(data)); }
+  }
+}
+
+function bindBox(){
+  const box = $('#box');
+  const noPaste = e => { e.preventDefault(); toast('Pasting is off. Say it as it comes.'); };
+  box.addEventListener('paste', noPaste);
+  box.addEventListener('drop', noPaste);
+  box.addEventListener('beforeinput', e => { if (/^insertFrom(Paste|Drop)/.test(e.inputType)) noPaste(e); });
+  box.addEventListener('input', () => {
+    if (ch && isMine() && Date.now() - lastTyping > 1500) { lastTyping = Date.now(); ch.send({ type:'broadcast', event:'typing', payload:{ from:me } }); }
+  });
+}
+
+/* ---------- talking to the server ---------- */
+async function ensureUser(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) { me = session.user.id; return; }
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error) throw new Error(/anonymous/i.test(error.message) ? 'Guest sign-in is switched off in Supabase.' : error.message);
+  me = data.user.id;
+}
+
+async function openRoom(row){
+  R = row; setSkew(row.now);
+  log = []; heldOpen = null; base = row.msgs || 0; busy = false; endArmed = false;
+  for (const k in sent) delete sent[k];
+  partnerSeen = partnerHere = false; goneAt = 0; typingUntil = 0; sentKey = claimKey = ''; extra = 0; relaxShown = '';
+  sessionStorage.setItem('offhand.live.room', R.id);
+  retries = 0;
+  await connect();
+  clearInterval(poll); poll = setInterval(refresh, 3000);   // a safety net if a live update goes missing
+  clearInterval(tick); tick = setInterval(clockTick, 200);
+  view = R.phase === 'waiting' ? 'waiting' : 'talk';
+  render();
+}
+
+// The live line between the two phones. If it fails to open or drops, it is opened again, a little later each time.
+let retries = 0, retryT = null;
+async function connect(){
+  clearTimeout(retryT);
+  if (!R || R.phase === 'ended') return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) await sb.realtime.setAuth(session.access_token);
+  if (ch) { const old = ch; ch = null; sb.removeChannel(old); }
+  const c = ch = sb.channel(`room:${R.id}`, { config: { private: true, broadcast: { self: false }, presence: { key: me } } });
+  // every event checks it comes from the current line, not one that has been closed or replaced
+  const live = () => c === ch;
+  c.on('broadcast', { event: 'msg' }, ({ payload }) => { if (live()) gotMsg(payload); })
+    .on('broadcast', { event: 'typing' }, ({ payload }) => { if (live() && payload && payload.from !== me) { typingUntil = Date.now() + 2500; paint(); } })
+    .on('broadcast', { event: 'resend' }, ({ payload }) => { const m = payload && sent[payload.n]; if (live() && m) c.send({ type:'broadcast', event:'msg', payload:m }); })
+    .on('presence', { event: 'sync' }, () => {
+      if (!live()) return;
+      const there = Object.keys(c.presenceState()).some(k => k !== me);
+      if (there) partnerSeen = true;
+      partnerHere = there; paintAway();
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${R.id}` }, ({ new: row }) => { if (live()) gotRow(row); })
+    .subscribe((status, err) => {
+      if (c !== ch) return;   // an older line that has been replaced
+      if (status === 'SUBSCRIBED') { retries = 0; ch.track({ at: Date.now() }); refresh(); checkMissing(); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        console.warn('live channel', status, err);
+        if (!R || R.phase === 'ended') return;
+        const wait = [1000, 2000, 4000, 8000][Math.min(retries, 3)];
+        retries++;
+        clearTimeout(retryT); retryT = setTimeout(connect, wait);
+      }
+    });
+}
+
+async function refresh(){
+  if (!R || R.phase === 'ended') return;
+  const { data } = await sb.rpc('room_state', { p_room: R.id });
+  if (data) gotRow(data);
+}
+
+function gotRow(row){
+  if (!row || !R || row.id !== R.id) return;
+  if (row.now) setSkew(row.now);
+  const prev = R; R = row;
+  if (R.phase === 'ended') return finish();
+  if (view === 'waiting' && R.phase !== 'waiting') { view = 'talk'; render(); toast(`${other()} joined.`); return; }
+  if (prev.phase !== R.phase || prev.turn !== R.turn) extra = 0;
+  if (R.relaxed && !prev.relaxed) toast('The clock is off. Take your time.');
+  checkMissing();
+  paint();
+}
+
+function gotMsg(m){
+  if (!m || m.from === me || log.some(x => x.n === m.n) || (heldOpen && heldOpen.n === m.n)) return;
+  typingUntil = 0;
+  // their opening answer waits until you've sent yours, so neither of you can copy the other
+  if (m.open && !iOpened()) { heldOpen = m; paint(); return; }
+  log.push(Object.assign({}, m, { mine:false }));
+  log.sort((x, y) => x.n - y.n);
+  paint();
+}
+
+// A message number the server counted but this phone never received: ask the other phone to send it again.
+function checkMissing(){
+  clearTimeout(missT);
+  missT = setTimeout(() => {
+    if (!R || !ch || R.phase === 'ended') return;
+    for (let n = base + 1; n <= R.msgs; n++) {
+      if (!sent[n] && !log.some(m => m.n === n) && !(heldOpen && heldOpen.n === n)) ch.send({ type:'broadcast', event:'resend', payload:{ n } });
+    }
+  }, 1500);
+}
+
+async function send(auto){
+  if (busy || !R || !isMine()) return;
+  const box = $('#box'), text = (box ? box.value : '').trim();
+  if (!text) {
+    if (auto) endRoom('quiet');
+    else toast('Say something first. An empty turn at 0:00 ends the conversation.');
+    return;
+  }
+  busy = true; paint();
+  const opening = R.phase === 'opening';
+  const { data, error } = await sb.rpc('send_turn', { p_room: R.id });
+  busy = false;
+  if (error) { toast(errText(error)); paint(); refresh(); return; }
+  setSkew(data.now);
+  const m = { n: data.msgs, from: me, text, open: opening };
+  sent[m.n] = m;
+  log.push(Object.assign({}, m, { mine:true }));
+  if (opening && heldOpen) { log.push(Object.assign({}, heldOpen, { mine:false })); heldOpen = null; }
+  log.sort((x, y) => x.n - y.n);
+  box.value = ''; extra = 0;
+  if (ch) ch.send({ type:'broadcast', event:'msg', payload:m });   // if the line is down, the other phone asks for it again
+  gotRow(data);
+  paint();
+}
+
+async function endRoom(reason){
+  if (!R || R.phase === 'ended') return;
+  const { data, error } = await sb.rpc('end_room', { p_room: R.id, p_reason: reason });
+  if (error) { toast(errText(error)); return; }
+  gotRow(data);
+}
+
+function finish(){
+  clearInterval(poll); clearInterval(tick); clearTimeout(missT); clearTimeout(retryT);
+  if (ch) { const c = ch; ch = null; c.untrack(); setTimeout(() => sb.removeChannel(c), 500); }
+  sessionStorage.removeItem('offhand.live.room');
+  // nothing that was said survives the end of the conversation
+  log = []; heldOpen = null; for (const k in sent) delete sent[k];
+  if (!R.b) { R = null; view = 'start'; render(); toast('Room closed.'); return; }
+  view = 'ended'; render();
+}
+
+/* ---------- buttons ---------- */
+function readName(){
+  const nm = ($('#nm').value || '').trim();
+  if (nm.length < 2) { $('#err').textContent = 'Add your first name.'; $('#nm').focus(); return ''; }
+  sessionStorage.setItem('offhand.live.name', nm);
+  return nm;
+}
+async function guarded(t, fn){
+  if (busy) return;
+  busy = true; if (t) t.disabled = true;
+  try { await fn(); }
+  catch (e) { const er = $('#err'); if (er) er.textContent = errText(e); else toast(errText(e)); }
+  finally { busy = false; if (t && t.isConnected) t.disabled = false; }
+}
+const ACT = {
+  create: t => guarded(t, async () => {
+    const nm = readName(); if (!nm) return;
+    await ensureUser();
+    const { data, error } = await sb.rpc('create_room', { p_name: nm });
+    if (error) throw error;
+    busy = false; await openRoom(data);
+  }),
+  join: t => guarded(t, async () => {
+    const nm = readName(); if (!nm) return;
+    const code = ($('#cd').value || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (code.length !== 4) { $('#err').textContent = 'Room codes are four letters.'; return; }
+    await ensureUser();
+    const { data, error } = await sb.rpc('join_room', { p_code: code, p_name: nm });
+    if (error) throw error;
+    history.replaceState(null, '', location.pathname);
+    busy = false; await openRoom(data);
+  }),
+  fresh(){ history.replaceState(null, '', location.pathname); render(); },
+  async share(){
+    const url = `${location.origin}${location.pathname}#${R.code}`, text = `Talk with me on Offhand. Room ${R.code}.`;
+    if (navigator.share) { try { await navigator.share({ title:'Offhand', text, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Link copied.'); } catch (e) { toast(url); }
+  },
+  cancel(){ endRoom('ended'); },
+  send(){ send(false); },
+  end(t){
+    if (!endArmed) {
+      endArmed = true; t.textContent = 'End now'; t.classList.add('armed');
+      clearTimeout(endT); endT = setTimeout(() => { endArmed = false; if (t.isConnected) { t.textContent = 'End'; t.classList.remove('armed'); } }, 3000);
+      return;
+    }
+    endArmed = false; endRoom('ended');
+  },
+  async relax(){
+    if (!R) return;
+    const { data, error } = await sb.rpc('relax', { p_room: R.id });
+    if (error) { toast(errText(error)); return; }
+    gotRow(data);
+  },
+  again(){ R = null; view = 'start'; render(); }
+};
+app.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const fn = ACT[t.dataset.act];
+  if (fn) fn(t, e);
+});
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || view !== 'start' || !e.target.matches('#nm, #cd')) return;
+  e.preventDefault();
+  const code = $('#cd') && $('#cd').value.trim();
+  (code ? $('[data-act=join]') : $('[data-act=create]') || $('[data-act=join]')).click();
+});
+
+// Stepping away for a call or a lost signal: on your turn, the clock gives you back up to 15 seconds.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && R && view === 'talk' && isMine()) extra = Math.min(GRACE * 1000, extra + (Date.now() - hiddenAt));
+  hiddenAt = 0;
+  refresh();
+});
+
+/* ---------- start ---------- */
+async function boot(){
+  if (!sb) { render(); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) me = session.user.id;
+  const rid = sessionStorage.getItem('offhand.live.room');
+  if (me && rid) {
+    const { data } = await sb.rpc('room_state', { p_room: rid });
+    if (data && data.phase !== 'ended') { await openRoom(data); return; }
+    sessionStorage.removeItem('offhand.live.room');
+  }
+  render();
+}
+boot();
+</script>
+</body>
+</html>
